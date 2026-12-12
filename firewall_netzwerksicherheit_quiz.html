@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firewall &amp; Netzwerksicherheit – Interaktives Quiz</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    // Tailwind-Konfiguration für Schriftarten und Cyber-Security-Farbpalette
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            slatebg: '#070b12',
+            panel: '#0f172a',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-[#070b12] text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+  <!-- Dezenter Hintergrund-Glow in Cyan & Smaragd -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10" aria-hidden="true">
+    <div class="absolute -top-32 left-1/2 -translate-x-1/2 h-96 w-[90vw] max-w-4xl rounded-full bg-cyan-500/10 blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-emerald-500/5 blur-3xl"></div>
+  </div>
+
+  <!-- Hauptcontainer -->
+  <div class="mx-auto flex min-h-screen w-full max-w-4xl flex-col px-4 py-6 sm:px-6 sm:py-10">
+    <!-- Kopfzeile -->
+    <header class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-slate-900/75 px-4 py-3.5 backdrop-blur sm:px-6">
+      <button
+        id="brandHomeBtn"
+        type="button"
+        class="group flex items-center gap-3 rounded-xl text-left focus:outline-none focus:ring-2 focus:ring-cyan-400/70"
+        title="Zurück zur Startseite"
+      >
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 transition group-hover:border-cyan-400/60 group-hover:bg-cyan-500/15">
+          <!-- Schild-Icon (Inline SVG) -->
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-cyan-400">NetSec Lab</p>
+          <h1 class="text-base font-bold leading-tight text-white sm:text-lg">Firewall &amp; Netzwerksicherheit</h1>
+        </div>
+      </button>
+
+      <!-- Live-Status im Quiz-Modus -->
+      <div id="headerStats" class="hidden items-center gap-2 sm:gap-3">
+        <span class="rounded-xl border border-slate-700/80 bg-slate-950/70 px-3 py-1.5 font-mono text-xs text-slate-300">
+          Frage <strong id="headerProgressText" class="text-white">1/12</strong>
+        </span>
+        <span class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-mono text-xs text-emerald-300">
+          Punkte: <strong id="headerScoreText" class="text-emerald-200">0</strong>
+        </span>
+      </div>
+    </header>
+
+    <!-- Hauptbereich -->
+    <main class="flex-1">
+      <!-- 1. STARTBILDSCHIRM -->
+      <section id="startScreen" class="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-5 shadow-2xl shadow-black/40 backdrop-blur sm:p-8">
+        <div class="mb-6 flex flex-col gap-3 sm:mb-8">
+          <span class="inline-flex w-fit items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 font-mono text-xs font-medium text-cyan-300">
+            <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
+            Interaktives Wissens-Training · 15 Fachfragen im Pool
+          </span>
+          <h2 class="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Teste dein Wissen rund um Firewalls, Regeln &amp; Netzwerkarchitektur
+          </h2>
+          <p class="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            Von Paketfilterung und Stateful Inspection über DMZ, NAT und zentrale Ports bis hin zu Regelreihenfolge,
+            Egress-Filtering, WAF und Zero-Trust-NGFWs – mit sofortiger Erklärung nach jeder Antwort.
+          </p>
+        </div>
+
+        <!-- Auswahl: Themen & Schwierigkeit -->
+        <div class="mb-6">
+          <label class="mb-3 block font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">
+            1. Thema &amp; Schwierigkeit wählen
+          </label>
+          <div id="modeSelector" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <!-- Buttons werden dynamisch über JS initialisiert und gesteuert -->
+          </div>
+        </div>
+
+        <!-- Auswahl: Fragenanzahl -->
+        <div class="mb-8">
+          <label class="mb-3 block font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">
+            2. Fragenanzahl festlegen
+          </label>
+          <div id="countSelector" class="grid grid-cols-3 gap-3">
+            <!-- 5, 10 oder 12 Fragen -->
+          </div>
+          <p id="poolHint" class="mt-2.5 text-xs text-slate-400"></p>
+        </div>
+
+        <!-- Start-Aktion & Tastatur-Hinweis -->
+        <div class="flex flex-col items-stretch justify-between gap-4 border-t border-slate-800 pt-6 sm:flex-row sm:items-center">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+            <span class="font-medium text-slate-300">Tastatursteuerung:</span>
+            <kbd class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-[11px] text-cyan-300">1</kbd>
+            <span>–</span>
+            <kbd class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-[11px] text-cyan-300">4</kbd>
+            <span>Antwort wählen,</span>
+            <kbd class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 font-mono text-[11px] text-cyan-300">Enter</kbd>
+            <span>weiter</span>
+          </div>
+
+          <button
+            id="startQuizBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:bg-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-300 active:scale-[0.99] sm:text-base"
+          >
+            <span>Quiz starten</span>
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. QUIZ-BILDSCHIRM -->
+      <section id="quizScreen" class="hidden rounded-2xl border border-slate-800/90 bg-slate-900/75 p-5 shadow-2xl shadow-black/40 backdrop-blur sm:p-8">
+        <!-- Fortschrittsbalken -->
+        <div class="mb-6">
+          <div class="mb-2 flex items-center justify-between text-xs text-slate-400">
+            <span id="questionCounterLabel" class="font-mono font-medium text-cyan-300">Frage 1 von 12</span>
+            <span id="progressPercentLabel" class="font-mono">0 % abgeschlossen</span>
+          </div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div
+              id="progressBarFill"
+              class="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-300"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Kategorie- & Schwierigkeits-Badges -->
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <span id="questionCategoryBadge" class="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 font-mono text-xs font-medium text-cyan-300">
+            Kategorie
+          </span>
+          <span id="questionDifficultyBadge" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-mono text-xs font-medium text-slate-300">
+            Schwierigkeit
+          </span>
+        </div>
+
+        <!-- Fragetext -->
+        <h2 id="questionText" class="mb-5 text-lg font-bold leading-snug text-white sm:text-2xl">
+          Fragetext wird geladen...
+        </h2>
+
+        <!-- Optionaler Regel-/Paket-Kontext (z. B. ACL-Ausschnitt) -->
+        <pre id="questionSnippet" class="mb-6 hidden overflow-x-auto rounded-xl border border-slate-700/80 bg-slate-950/90 p-4 font-mono text-xs leading-relaxed text-cyan-200 sm:text-sm"></pre>
+
+        <!-- Antwortoptionen (1–4) -->
+        <div id="optionsContainer" class="grid grid-cols-1 gap-3"></div>
+
+        <!-- Sofortiges Feedback nach Antwortauswahl -->
+        <div id="feedbackBox" class="mt-6 hidden rounded-xl border p-4 sm:p-5" role="status" aria-live="polite">
+          <div class="flex items-start gap-3">
+            <div id="feedbackIcon" class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full"></div>
+            <div class="min-w-0 flex-1">
+              <p id="feedbackTitle" class="text-sm font-bold sm:text-base"></p>
+              <p id="feedbackExplanation" class="mt-1.5 text-sm leading-relaxed text-slate-200"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fußzeile mit Abbrechen- und Weiter-Button -->
+        <div class="mt-6 flex flex-col-reverse items-stretch justify-between gap-3 border-t border-slate-800 pt-5 sm:flex-row sm:items-center">
+          <button
+            id="abortQuizBtn"
+            type="button"
+            class="rounded-xl border border-slate-700/90 bg-slate-950/60 px-4 py-3 text-xs font-semibold text-slate-300 transition hover:border-slate-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-slate-500 sm:text-sm"
+          >
+            Zur Auswahl
+          </button>
+
+          <button
+            id="nextQuestionBtn"
+            type="button"
+            disabled
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-cyan-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-300 disabled:cursor-not-allowed disabled:bg-slate-800 disabled:text-slate-500"
+          >
+            <span id="nextQuestionBtnLabel">Nächste Frage</span>
+            <kbd class="hidden rounded border border-slate-950/30 bg-slate-950/15 px-1.5 py-0.5 font-mono text-[11px] sm:inline">Enter</kbd>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. AUSWERTUNGSBILDSCHIRM -->
+      <section id="resultScreen" class="hidden space-y-6">
+        <!-- Gesamtübersicht -->
+        <div class="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-5 shadow-2xl shadow-black/40 backdrop-blur sm:p-8">
+          <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+            <div>
+              <p class="font-mono text-xs font-semibold uppercase tracking-wider text-cyan-400">Auswertung abgeschlossen</p>
+              <h2 id="resultGradeTitle" class="mt-1 text-2xl font-extrabold text-white sm:text-3xl">Starkes Sicherheitsniveau</h2>
+              <p id="resultGradeSubtitle" class="mt-2 max-w-xl text-sm leading-relaxed text-slate-300"></p>
+            </div>
+
+            <!-- Prozent-Badge -->
+            <div id="resultScoreRing" class="flex shrink-0 flex-col items-center justify-center rounded-2xl border border-cyan-500/30 bg-slate-950/80 px-6 py-4 text-center">
+              <span id="resultPercentValue" class="font-mono text-4xl font-extrabold text-cyan-300">0 %</span>
+              <span id="resultFractionValue" class="mt-1 font-mono text-xs text-slate-400">0 von 0 richtig</span>
+            </div>
+          </div>
+
+          <!-- Aktionsbuttons -->
+          <div class="mt-6 flex flex-wrap gap-3 border-t border-slate-800 pt-6">
+            <button
+              id="restartQuizBtn"
+              type="button"
+              class="rounded-xl bg-cyan-500 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-300"
+            >
+              Direkt neu starten
+            </button>
+            <button
+              id="retryWrongBtn"
+              type="button"
+              class="hidden rounded-xl border border-rose-500/40 bg-rose-500/15 px-5 py-3 text-sm font-bold text-rose-200 transition hover:bg-rose-500/25 focus:outline-none focus:ring-2 focus:ring-rose-400"
+            >
+              Nur falsche Fragen wiederholen
+            </button>
+            <button
+              id="backToMenuBtn"
+              type="button"
+              class="rounded-xl border border-slate-700 bg-slate-950/70 px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:text-white focus:outline-none focus:ring-2 focus:ring-slate-500"
+            >
+              Einstellungen ändern
+            </button>
+          </div>
+        </div>
+
+        <!-- Aufschlüsselung nach Kategorie -->
+        <div class="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-5 backdrop-blur sm:p-7">
+          <h3 class="mb-4 text-base font-bold text-white sm:text-lg">Aufschlüsselung nach Kategorie</h3>
+          <div id="categoryBreakdown" class="grid grid-cols-1 gap-3 sm:grid-cols-2"></div>
+        </div>
+
+        <!-- Fragenrückblick mit Filter -->
+        <div class="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-5 backdrop-blur sm:p-7">
+          <div class="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <h3 class="text-base font-bold text-white sm:text-lg">Detailrückblick &amp; Erklärungen</h3>
+            <div class="inline-flex rounded-xl border border-slate-700/80 bg-slate-950/80 p-1">
+              <button
+                id="filterAllBtn"
+                type="button"
+                class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+              >
+                Alle
+              </button>
+              <button
+                id="filterWrongBtn"
+                type="button"
+                class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+              >
+                Nur falsch beantwortete
+              </button>
+            </div>
+          </div>
+
+          <div id="reviewList" class="space-y-3"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dezent gehaltene Fußzeile -->
+    <footer class="mt-8 text-center text-xs text-slate-500">
+      Lokales Training ohne Tracking · Tastenkürzel im Quiz: <span class="font-mono text-slate-400">1–4</span> &amp; <span class="font-mono text-slate-400">Enter</span>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Fragenkatalog zum Thema „Firewall & Netzwerksicherheit“ (15 fachlich geprüfte Fragen).
+     * Jede Frage besitzt genau eine eindeutige Kategorie, eine Schwierigkeitsstufe
+     * ('Grundlagen', 'Praxis & Regeln', 'Fortgeschritten'), 4 Antwortoptionen,
+     * den Index der korrekten Antwort sowie eine kompakte Erklärung.
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        difficulty: 'Grundlagen',
+        category: 'Paketfilterung',
+        question: 'Welche Informationen wertet ein klassischer zustandsloser (stateless) Paketfilter primär aus?',
+        options: [
+          'Header-Felder einzelner Pakete wie Quell-/Ziel-IP, Protokoll und Quell-/Ziel-Port',
+          'Den entschlüsselten TLS-Anwendungsinhalt inklusive HTTP-Cookies und JSON-Payloads',
+          'Die Benutzeridentität aus Active Directory oder OAuth-2.0-Tokens',
+          'Den vollständigen Verlauf vorheriger TCP-Handshakes in einer State-Tabelle',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Stateless-Paketfilter prüfen jedes Paket isoliert anhand von Layer-3/Layer-4-Headerfeldern (IP-Adressen, Protokoll, Ports und ggf. TCP-Flags), ohne Verbindungszustände zu speichern.',
+      },
+      {
+        id: 2,
+        difficulty: 'Grundlagen',
+        category: 'Stateful Inspection',
+        question: 'Welchen zentralen Vorteil bietet Stateful Inspection gegenüber einem reinen Paketfilter?',
+        options: [
+          'Sie ersetzt automatisch TLS-Zertifikate auf allen internen Webservern',
+          'Sie führt eine Zustandstabelle aktiver Verbindungen und erlaubt Antwortpakete gezielt',
+          'Sie blockiert grundsätzlich sämtlichen UDP-Datenverkehr im gesamten Netzwerk',
+          'Sie arbeitet ausschließlich auf Layer 2 anhand von MAC-Adressen',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Stateful-Firewalls verfolgen Verbindungen (z. B. TCP-Handshake und Pseudo-States bei UDP). Dadurch dürfen legitime Rückpakete passieren, ohne breite statische Regeln für hohe Ephemeral-Ports zu öffnen.',
+      },
+      {
+        id: 3,
+        difficulty: 'Grundlagen',
+        category: 'Ports & Protokolle',
+        question: 'Welche Zuordnung aus Dienst, Standard-Port und typischem Transportprotokoll ist korrekt?',
+        options: [
+          'SSH → TCP 23, HTTPS → TCP 443, DNS-Abfrage → TCP 25',
+          'SSH → UDP 22, HTTPS → UDP 80, DNS-Abfrage → TCP 53',
+          'SSH → TCP 22, HTTPS → TCP 443, DNS-Abfrage → UDP 53 (TCP 53 u. a. bei großen Antworten/Zonentransfers)',
+          'SSH → TCP 22, HTTPS → TCP 8443, DNS-Abfrage → ICMP Typ 8',
+        ],
+        correctIndex: 2,
+        explanation:
+          'SSH nutzt standardmäßig TCP 22, HTTPS läuft über TCP 443 (bei HTTP/3 zusätzlich QUIC über UDP 443) und DNS verwendet primär UDP 53 sowie TCP 53 für Zonentransfers oder Antworten über dem UDP-Limit.',
+      },
+      {
+        id: 4,
+        difficulty: 'Grundlagen',
+        category: 'DMZ & Architektur',
+        question: 'Warum werden öffentlich erreichbare Dienste wie Web- oder Mailserver in einer DMZ betrieben?',
+        options: [
+          'Damit sie ohne Firewall-Regeln direkt auf interne Datenbanken zugreifen können',
+          'Um exponierte Systeme vom internen LAN zu isolieren und bei Kompromittierung die Ausbreitung zu begrenzen',
+          'Weil öffentliche IPv4-Adressen technisch nur in einer DMZ geroutet werden dürfen',
+          'Um die Verschlüsselung zwischen Browser und Webserver überflüssig zu machen',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Eine DMZ (Demilitarisierte Zone) bildet ein abgeschottetes Netzsegment zwischen Internet und internem LAN. Wird ein Dienst in der DMZ kompromittiert, verhindern strenge Firewall-Regeln den freien Zugriff ins interne Netz.',
+      },
+      {
+        id: 5,
+        difficulty: 'Grundlagen',
+        category: 'NAT',
+        question: 'Welcher NAT-Mechanismus ermöglicht es hunderten Clients im privaten LAN, über eine einzige öffentliche IPv4-Adresse ins Internet zu kommunizieren?',
+        options: [
+          'Statisches 1:1-NAT ohne Port-Übersetzung',
+          'PAT (Port Address Translation / NAPT bzw. Source-NAT mit Port-Mapping)',
+          'Proxy-ARP auf dem internen Switch',
+          'DNS Round-Robin auf dem lokalen Resolver',
+        ],
+        correctIndex: 1,
+        explanation:
+          'PAT (auch NAPT oder Masquerading) übersetzt private Quell-IPs auf eine öffentliche IP und unterscheidet gleichzeitige Verbindungen eindeutig über dynamisch zugewiesene Quell-Ports.',
+      },
+      {
+        id: 6,
+        difficulty: 'Praxis & Regeln',
+        category: 'Regelreihenfolge',
+        question: 'Eine Firewall arbeitet nach „First-Match“ und „Implicit Deny“. Was passiert mit einem Paket von 10.10.1.5 an 203.0.113.20 auf TCP 443?',
+        snippet:
+          '10  DENY   tcp  10.10.1.0/24  any           eq 443\n20  ALLOW  tcp  10.10.1.5/32  203.0.113.20  eq 443\n--  DENY   any  any           any           (Implicit Deny)',
+        options: [
+          'Es wird erlaubt, weil Regel 20 spezifischer ist als Regel 10',
+          'Es wird verworfen, weil Regel 10 zuerst greift und die Prüfung beendet',
+          'Es wird erlaubt, weil ALLOW-Regeln immer Vorrang vor DENY-Regeln haben',
+          'Es wird verdoppelt und einmal erlaubt sowie einmal verworfen',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Beim First-Match-Prinzip zählt die erste passende Regel von oben nach unten. Spezifische Ausnahmen (Regel 20) müssen daher immer vor breiteren Sperrregeln (Regel 10) stehen.',
+      },
+      {
+        id: 7,
+        difficulty: 'Praxis & Regeln',
+        category: 'Regelreihenfolge',
+        question: 'Was bedeutet das Sicherheitsprinzip „Implicit Deny“ (Default Deny) am Ende eines Firewall-Regelwerks?',
+        options: [
+          'Jeder Datenverkehr, der von keiner expliziten Regel erlaubt wurde, wird automatisch blockiert',
+          'Nur eingehender Datenverkehr wird geprüft; ausgehender Verkehr ist grundsätzlich frei',
+          'Bekannte Standard-Ports wie 22, 80 und 443 bleiben zur Wartung immer geöffnet',
+          'Pakete ohne Treffer werden unverschlüsselt an einen Honeypot weitergeleitet',
+        ],
+        correctIndex: 0,
+        explanation:
+          'Implicit Deny setzt das Whitelist-Prinzip durch: Was nicht ausdrücklich freigegeben ist, wird am Ende der Regelkette verworfen – idealerweise mit Logging auf einer expliziten Abschlussregel.',
+      },
+      {
+        id: 8,
+        difficulty: 'Praxis & Regeln',
+        category: 'Egress vs. Ingress',
+        question: 'Welches konkrete Risiko reduziert konsequentes Egress-Filtering (Filterung ausgehenden Verkehrs) im Server-Netz?',
+        options: [
+          'Es verhindert vollständig, dass Mitarbeitende schwache Passwörter wählen',
+          'Es erschwert Command-and-Control-Verbindungen, Reverse Shells und unkontrollierte Datenabflüsse',
+          'Es ersetzt Sicherheitsupdates auf dem Betriebssystem der Server',
+          'Es verhindert ARP-Spoofing innerhalb desselben Ethernet-VLANs',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Egress-Filtering beschränkt ausgehende Verbindungen auf tatsächlich benötigte Ziele und Ports (z. B. Paketquellen, DNS, definierte APIs). Schadsoftware kann dadurch nicht einfach beliebige C2-Server erreichen.',
+      },
+      {
+        id: 9,
+        difficulty: 'Praxis & Regeln',
+        category: 'NAT',
+        question: 'Ein Webserver in der DMZ (192.0.2.10) soll über die öffentliche Firewall-IP 198.51.100.7 auf TCP 443 erreichbar sein. Welche Kombination ist nötig?',
+        options: [
+          'Ausschließlich eine ausgehende PAT-Regel vom LAN ins Internet',
+          'DNAT (Portweiterleitung auf 192.0.2.10:443) plus passende Firewall-ALLOW-Regel',
+          'Deaktivierung von Stateful Inspection auf dem externen Interface',
+          'Eine eingehende Freigabe für TCP 22 auf alle internen Clients',
+        ],
+        correctIndex: 1,
+        explanation:
+          'DNAT (Destination NAT) schreibt Ziel-IP (und ggf. Port) auf den DMZ-Host um; zusätzlich muss die Firewall-Policy den weitergeleiteten Verkehr auf TCP 443 explizit erlauben.',
+      },
+      {
+        id: 10,
+        difficulty: 'Praxis & Regeln',
+        category: 'Ports & Protokolle',
+        question: 'Warum sollte SSH (TCP 22) auf Produktivsystemen niemals uneingeschränkt für 0.0.0.0/0 im Internet freigegeben werden?',
+        options: [
+          'Weil SSH grundsätzlich keine Verschlüsselung für Passwörter oder Schlüssel nutzt',
+          'Weil offene SSH-Ports automatisierten Brute-Force-Angriffen und möglichen Dienst-Schwachstellen direkt ausgesetzt sind',
+          'Weil TCP 22 in IPv4-Netzen nicht über Router weitergeleitet werden darf',
+          'Weil SSH automatisch alle Firewall-Regeln auf dem Zielsystem deaktiviert',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Administrativer Zugang gehört hinter VPN/Bastion-Host mit Quell-IP-Restriktion, Schlüsselauthentifizierung und MFA – nicht offen ins gesamte Internet.',
+      },
+      {
+        id: 11,
+        difficulty: 'Fortgeschritten',
+        category: 'WAF & Application Layer',
+        question: 'Welchen Angriff erkennt eine Web Application Firewall (WAF) typischerweise, den ein reiner Layer-4-Paketfilter durchlässt?',
+        options: [
+          'Ein TCP-Paket an einen geschlossenen Port 9999',
+          'SQL-Injection- oder Cross-Site-Scripting-Payloads innerhalb einer regulären HTTPS-Anfrage an Port 443',
+          'Einen fehlenden Eintrag in der lokalen ARP-Tabelle eines Clients',
+          'Eine falsch konfigurierte Subnetzmaske auf einem Switch-Management-Port',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Für eine Layer-4-Firewall ist ein Angriff auf TCP 443 nur normaler Webverkehr. Eine WAF inspiziert HTTP(S)-Anfragen auf Anwendungsebene (Layer 7), z. B. Parameter, Header und Payloads.',
+      },
+      {
+        id: 12,
+        difficulty: 'Fortgeschritten',
+        category: 'NGFW & Zero Trust',
+        question: 'Wodurch unterscheidet sich eine Next-Generation Firewall (NGFW) vor allem von einer klassischen Stateful-Firewall?',
+        options: [
+          'Durch Anwendungserkennung (App-ID), Benutzerkontext sowie integrierte IPS-/Threat-Inspection-Funktionen',
+          'Durch den vollständigen Verzicht auf IP-Adressen und Routing-Tabellen',
+          'Dadurch, dass sie ausschließlich als Browser-Erweiterung auf Endgeräten läuft',
+          'Dadurch, dass sie grundsätzlich keine Firewall-Regeln mehr benötigt',
+        ],
+        correctIndex: 0,
+        explanation:
+          'NGFWs erkennen Anwendungen unabhängig vom Port (z. B. SSH oder Tunneling über Port 443), verknüpfen Regeln mit Benutzeridentitäten und integrieren IPS sowie Malware-/URL-Prüfung.',
+      },
+      {
+        id: 13,
+        difficulty: 'Fortgeschritten',
+        category: 'NGFW & Zero Trust',
+        question: 'Welcher Grundsatz beschreibt den Einsatz von Firewalls und Mikrosegmentierung in einer Zero-Trust-Architektur am treffendsten?',
+        options: [
+          'Geräte im internen Büronetz gelten nach dem Login automatisch als dauerhaft vertrauenswürdig',
+          'Kein implizites Vertrauen aufgrund der Netzposition: jede Anfrage wird explizit geprüft und minimal berechtigt',
+          'Alle internen Server werden in einem einzigen flachen /16-Netz zusammengelegt',
+          'Sicherheit wird ausschließlich am äußeren Internet-Perimeter durchgesetzt',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Zero Trust folgt „Never trust, always verify“ und Least Privilege: Auch Ost-West-Verkehr zwischen internen Workloads wird segmentiert, identitätsbasiert autorisiert und kontinuierlich geprüft.',
+      },
+      {
+        id: 14,
+        difficulty: 'Fortgeschritten',
+        category: 'WAF & Application Layer',
+        question: 'Welche rechtliche und betriebliche Herausforderung entsteht bei TLS-Inspection (SSL-Break-and-Inspect) auf einer NGFW?',
+        options: [
+          'Sie funktioniert nur bei unverschlüsseltem HTTP auf Port 80',
+          'Entschlüsselte Inhalte können sensible Daten (z. B. Banking/Gesundheit) enthalten und erfordern Ausnahmeregeln sowie sauberes Zertifikatsmanagement',
+          'Sie reduziert die Schlüssellänge aller TLS-Verbindungen dauerhaft auf 40 Bit',
+          'Sie macht jegliche DNS-Auflösung im Unternehmensnetz unmöglich',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Bei TLS-Inspection terminiert und re-verschlüsselt die Firewall Verbindungen mit einer eigenen CA. Aus Datenschutz-, Compliance- und Certificate-Pinning-Gründen sind gezielte Bypass-Listen unerlässlich.',
+      },
+      {
+        id: 15,
+        difficulty: 'Fortgeschritten',
+        category: 'Egress vs. Ingress',
+        question: 'Warum blockieren viele Sicherheitskonzepte direkte DNS-Abfragen (Port 53) von Clients ins Internet und erzwingen interne Resolver?',
+        options: [
+          'Weil DNS über Port 53 keine IPv4-Adressen mehr auflösen kann',
+          'Um DNS-Tunneling, Datenexfiltration und Umgehung von DNS-Schutzfiltern zu erschweren',
+          'Weil interne Resolver grundsätzlich ohne UDP und TCP auskommen',
+          'Weil externe DNS-Server keine AAAA-Einträge für IPv6 liefern',
+        ],
+        correctIndex: 1,
+        explanation:
+          'Wenn nur gehärtete interne DNS-Resolver nach außen auflösen dürfen, lassen sich bösartige Domains zentral filtern und verdeckte DNS-Tunnel (Datenabfluss über DNS-Labels) deutlich leichter erkennen.',
+      },
+    ];
+
+    /**
+     * Auswahlmodi auf dem Startbildschirm.
+     */
+    const MODES = [
+      {
+        id: 'all',
+        title: 'Alle gemischt',
+        badge: 'Komplett-Mix',
+        description: 'Grundlagen, Praxis & Regeln sowie Fortgeschritten bunt gemischt.',
+      },
+      {
+        id: 'Grundlagen',
+        title: 'Grundlagen',
+        badge: 'Einstieg',
+        description: 'Paketfilterung, Stateful Inspection, Ports, DMZ und NAT.',
+      },
+      {
+        id: 'Praxis & Regeln',
+        title: 'Praxis & Regeln',
+        badge: 'Alltag',
+        description: 'First-Match, Implicit Deny, Egress-Filtering, DNAT und SSH-Härtung.',
+      },
+      {
+        id: 'Fortgeschritten',
+        title: 'Fortgeschritten',
+        badge: 'Deep Dive',
+        description: 'WAF, NGFW, Zero Trust, TLS-Inspection und DNS-Tunneling-Abwehr.',
+      },
+    ];
+
+    const QUESTION_COUNTS = [5, 10, 12];
+
+    /**
+     * Zentraler Anwendungszustand.
+     */
+    const state = {
+      selectedMode: 'all',
+      selectedCount: 12,
+      activeScreen: 'start', // 'start' | 'quiz' | 'result'
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      answeredCurrent: false,
+      answers: [], // Speichert { question, selectedIndex, isCorrect }
+      reviewFilter: 'all', // 'all' | 'wrong'
+    };
+
+    /**
+     * DOM-Referenzen einmalig sammeln.
+     */
+    const dom = {
+      brandHomeBtn: document.getElementById('brandHomeBtn'),
+      headerStats: document.getElementById('headerStats'),
+      headerProgressText: document.getElementById('headerProgressText'),
+      headerScoreText: document.getElementById('headerScoreText'),
+
+      startScreen: document.getElementById('startScreen'),
+      modeSelector: document.getElementById('modeSelector'),
+      countSelector: document.getElementById('countSelector'),
+      poolHint: document.getElementById('poolHint'),
+      startQuizBtn: document.getElementById('startQuizBtn'),
+
+      quizScreen: document.getElementById('quizScreen'),
+      questionCounterLabel: document.getElementById('questionCounterLabel'),
+      progressPercentLabel: document.getElementById('progressPercentLabel'),
+      progressBarFill: document.getElementById('progressBarFill'),
+      questionCategoryBadge: document.getElementById('questionCategoryBadge'),
+      questionDifficultyBadge: document.getElementById('questionDifficultyBadge'),
+      questionText: document.getElementById('questionText'),
+      questionSnippet: document.getElementById('questionSnippet'),
+      optionsContainer: document.getElementById('optionsContainer'),
+      feedbackBox: document.getElementById('feedbackBox'),
+      feedbackIcon: document.getElementById('feedbackIcon'),
+      feedbackTitle: document.getElementById('feedbackTitle'),
+      feedbackExplanation: document.getElementById('feedbackExplanation'),
+      abortQuizBtn: document.getElementById('abortQuizBtn'),
+      nextQuestionBtn: document.getElementById('nextQuestionBtn'),
+      nextQuestionBtnLabel: document.getElementById('nextQuestionBtnLabel'),
+
+      resultScreen: document.getElementById('resultScreen'),
+      resultGradeTitle: document.getElementById('resultGradeTitle'),
+      resultGradeSubtitle: document.getElementById('resultGradeSubtitle'),
+      resultScoreRing: document.getElementById('resultScoreRing'),
+      resultPercentValue: document.getElementById('resultPercentValue'),
+      resultFractionValue: document.getElementById('resultFractionValue'),
+      restartQuizBtn: document.getElementById('restartQuizBtn'),
+      retryWrongBtn: document.getElementById('retryWrongBtn'),
+      backToMenuBtn: document.getElementById('backToMenuBtn'),
+      categoryBreakdown: document.getElementById('categoryBreakdown'),
+      filterAllBtn: document.getElementById('filterAllBtn'),
+      filterWrongBtn: document.getElementById('filterWrongBtn'),
+      reviewList: document.getElementById('reviewList'),
+    };
+
+    /**
+     * Mischt ein Array unveränderlich mittels Fisher-Yates-Algorithmus.
+     */
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Liefert die verfügbaren Fragen für den gewählten Themen-/Schwierigkeitsmodus.
+     */
+    function getFilteredPool(modeId) {
+      if (modeId === 'all') {
+        return [...QUESTION_BANK];
+      }
+      return QUESTION_BANK.filter((q) => q.difficulty === modeId);
+    }
+
+    /**
+     * Mischt die Antwortoptionen einer Frage neu, damit die richtige Position variiert.
+     */
+    function prepareQuestionInstance(question) {
+      const taggedOptions = question.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === question.correctIndex,
+      }));
+      const shuffledOptions = shuffleArray(taggedOptions);
+      return {
+        ...question,
+        options: shuffledOptions.map((item) => item.text),
+        correctIndex: shuffledOptions.findIndex((item) => item.isCorrect),
+      };
+    }
+
+    /**
+     * Schaltet zwischen Start-, Quiz- und Auswertungsansicht um.
+     */
+    function setScreen(screenName) {
+      state.activeScreen = screenName;
+      dom.startScreen.classList.toggle('hidden', screenName !== 'start');
+      dom.quizScreen.classList.toggle('hidden', screenName !== 'quiz');
+      dom.resultScreen.classList.toggle('hidden', screenName !== 'result');
+      dom.headerStats.classList.toggle('hidden', screenName !== 'quiz');
+      dom.headerStats.classList.toggle('flex', screenName === 'quiz');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Rendert die Modus- und Fragenanzahl-Auswahl auf dem Startbildschirm.
+     */
+    function renderStartControls() {
+      dom.modeSelector.innerHTML = '';
+      MODES.forEach((mode) => {
+        const isSelected = state.selectedMode === mode.id;
+        const countInPool = getFilteredPool(mode.id).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = [
+          'flex flex-col rounded-xl border p-4 text-left transition focus:outline-none focus:ring-2 focus:ring-cyan-400',
+          isSelected
+            ? 'border-cyan-400/80 bg-cyan-500/10 shadow-md shadow-cyan-500/10'
+            : 'border-slate-800 bg-slate-950/60 hover:border-slate-600 hover:bg-slate-900',
+        ].join(' ');
+
+        const topRow = document.createElement('div');
+        topRow.className = 'mb-1.5 flex w-full items-center justify-between gap-2';
+
+        const titleEl = document.createElement('span');
+        titleEl.className = 'text-sm font-bold text-white sm:text-base';
+        titleEl.textContent = mode.title;
+
+        const badgeEl = document.createElement('span');
+        badgeEl.className = [
+          'rounded-md px-2 py-0.5 font-mono text-[11px] font-medium',
+          isSelected ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800 text-slate-400',
+        ].join(' ');
+        badgeEl.textContent = `${mode.badge} · ${countInPool}`;
+
+        topRow.appendChild(titleEl);
+        topRow.appendChild(badgeEl);
+
+        const descEl = document.createElement('p');
+        descEl.className = 'text-xs leading-relaxed text-slate-300';
+        descEl.textContent = mode.description;
+
+        btn.appendChild(topRow);
+        btn.appendChild(descEl);
+        btn.addEventListener('click', () => {
+          state.selectedMode = mode.id;
+          renderStartControls();
+        });
+        dom.modeSelector.appendChild(btn);
+      });
+
+      dom.countSelector.innerHTML = '';
+      const availableCount = getFilteredPool(state.selectedMode).length;
+      QUESTION_COUNTS.forEach((count) => {
+        const isSelected = state.selectedCount === count;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = [
+          'rounded-xl border px-3 py-3 font-mono text-sm font-bold transition focus:outline-none focus:ring-2 focus:ring-cyan-400',
+          isSelected
+            ? 'border-cyan-400/80 bg-cyan-500/15 text-cyan-200'
+            : 'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-600 hover:text-white',
+        ].join(' ');
+        btn.textContent = `${count} Fragen`;
+        btn.addEventListener('click', () => {
+          state.selectedCount = count;
+          renderStartControls();
+        });
+        dom.countSelector.appendChild(btn);
+      });
+
+      if (state.selectedCount > availableCount) {
+        dom.poolHint.textContent =
+          `Im Einzelbereich stehen ${availableCount} Fachfragen bereit. Es werden automatisch alle ${availableCount} Fragen dieses Bereichs genutzt (für ${state.selectedCount} Fragen „Alle gemischt“ wählen).`;
+      } else {
+        dom.poolHint.textContent =
+          `Auswahl bereit: ${state.selectedCount} zufällig gemischte Fragen aus ${availableCount} verfügbaren Fragen.`;
+      }
+    }
+
+    /**
+     * Startet eine neue Quiz-Runde (optional mit einer vorgegebenen Fragenliste, z. B. falsche Fragen).
+     */
+    function startQuiz(customQuestions = null) {
+      try {
+        const source = customQuestions
+          ? shuffleArray(customQuestions)
+          : shuffleArray(getFilteredPool(state.selectedMode)).slice(0, state.selectedCount);
+
+        if (!source.length) {
+          return;
+        }
+
+        state.questions = source.map(prepareQuestionInstance);
+        state.currentIndex = 0;
+        state.score = 0;
+        state.answeredCurrent = false;
+        state.answers = [];
+        state.reviewFilter = 'all';
+
+        setScreen('quiz');
+        renderCurrentQuestion();
+      } catch (error) {
+        console.error('Fehler beim Starten des Quiz:', error);
+      }
+    }
+
+    /**
+     * Rendert die aktuelle Frage inklusive Fortschrittsbalken und Antwortoptionen.
+     */
+    function renderCurrentQuestion() {
+      const total = state.questions.length;
+      const current = state.questions[state.currentIndex];
+      const questionNumber = state.currentIndex + 1;
+      const progressPercent = Math.round(((questionNumber - 1) / total) * 100);
+
+      state.answeredCurrent = false;
+
+      dom.headerProgressText.textContent = `${questionNumber}/${total}`;
+      dom.headerScoreText.textContent = String(state.score);
+      dom.questionCounterLabel.textContent = `Frage ${questionNumber} von ${total}`;
+      dom.progressPercentLabel.textContent = `${progressPercent} % abgeschlossen`;
+      dom.progressBarFill.style.width = `${progressPercent}%`;
+
+      dom.questionCategoryBadge.textContent = current.category;
+      dom.questionDifficultyBadge.textContent = current.difficulty;
+      dom.questionText.textContent = current.question;
+
+      if (current.snippet) {
+        dom.questionSnippet.textContent = current.snippet;
+        dom.questionSnippet.classList.remove('hidden');
+      } else {
+        dom.questionSnippet.textContent = '';
+        dom.questionSnippet.classList.add('hidden');
+      }
+
+      dom.feedbackBox.classList.add('hidden');
+      dom.nextQuestionBtn.disabled = true;
+      dom.nextQuestionBtnLabel.textContent =
+        questionNumber === total ? 'Auswertung anzeigen' : 'Nächste Frage';
+
+      dom.optionsContainer.innerHTML = '';
+      current.options.forEach((optionText, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.optionIndex = String(index);
+        btn.className =
+          'group flex w-full items-start gap-3.5 rounded-xl border border-slate-800 bg-slate-950/70 p-4 text-left text-sm text-slate-100 transition hover:border-cyan-500/60 hover:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-cyan-400 sm:text-base';
+
+        const keyBadge = document.createElement('span');
+        keyBadge.className =
+          'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 font-mono text-xs font-bold text-slate-300 transition group-hover:border-cyan-400/60 group-hover:text-cyan-300';
+        keyBadge.textContent = String(index + 1);
+
+        const label = document.createElement('span');
+        label.className = 'leading-snug';
+        label.textContent = optionText;
+
+        btn.appendChild(keyBadge);
+        btn.appendChild(label);
+        btn.addEventListener('click', () => handleAnswerSelection(index));
+        dom.optionsContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * Bewertet die ausgewählte Antwort, aktualisiert Fortschritt & Feedback und sperrt weitere Klicks.
+     */
+    function handleAnswerSelection(selectedIndex) {
+      if (state.answeredCurrent || state.activeScreen !== 'quiz') {
+        return;
+      }
+
+      const current = state.questions[state.currentIndex];
+      if (selectedIndex < 0 || selectedIndex >= current.options.length) {
+        return;
+      }
+
+      state.answeredCurrent = true;
+      const isCorrect = selectedIndex === current.correctIndex;
+      if (isCorrect) {
+        state.score += 1;
+      }
+
+      state.answers.push({
+        question: current,
+        selectedIndex,
+        isCorrect,
+      });
+
+      const completedPercent = Math.round(((state.currentIndex + 1) / state.questions.length) * 100);
+      dom.headerScoreText.textContent = String(state.score);
+      dom.progressPercentLabel.textContent = `${completedPercent} % abgeschlossen`;
+      dom.progressBarFill.style.width = `${completedPercent}%`;
+
+      // Antwort-Buttons visuell einfärben
+      const optionButtons = dom.optionsContainer.querySelectorAll('button');
+      optionButtons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-cyan-500/60', 'hover:bg-slate-900');
+
+        const badge = btn.querySelector('span');
+        if (idx === current.correctIndex) {
+          btn.classList.remove('border-slate-800', 'bg-slate-950/70', 'text-slate-100');
+          btn.classList.add('border-emerald-500/70', 'bg-emerald-500/15', 'text-emerald-100');
+          if (badge) {
+            badge.className =
+              'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-emerald-400 bg-emerald-500/25 font-mono text-xs font-bold text-emerald-200';
+          }
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.remove('border-slate-800', 'bg-slate-950/70', 'text-slate-100');
+          btn.classList.add('border-rose-500/70', 'bg-rose-500/15', 'text-rose-100');
+          if (badge) {
+            badge.className =
+              'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-rose-400 bg-rose-500/25 font-mono text-xs font-bold text-rose-200';
+          }
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      // Feedback-Box befüllen
+      dom.feedbackBox.classList.remove(
+        'hidden',
+        'border-emerald-500/40',
+        'bg-emerald-500/10',
+        'border-rose-500/40',
+        'bg-rose-500/10'
+      );
+
+      if (isCorrect) {
+        dom.feedbackBox.classList.add('border-emerald-500/40', 'bg-emerald-500/10');
+        dom.feedbackIcon.className =
+          'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-xs';
+        dom.feedbackIcon.textContent = '✓';
+        dom.feedbackTitle.className = 'text-sm font-bold text-emerald-300 sm:text-base';
+        dom.feedbackTitle.textContent = 'Richtig beantwortet!';
+      } else {
+        dom.feedbackBox.classList.add('border-rose-500/40', 'bg-rose-500/10');
+        dom.feedbackIcon.className =
+          'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-500/20 text-rose-300 font-bold text-xs';
+        dom.feedbackIcon.textContent = '✕';
+        dom.feedbackTitle.className = 'text-sm font-bold text-rose-300 sm:text-base';
+        dom.feedbackTitle.textContent = 'Leider nicht richtig';
+      }
+
+      dom.feedbackExplanation.textContent = current.explanation;
+      dom.nextQuestionBtn.disabled = false;
+    }
+
+    /**
+     * Wechselt zur nächsten Frage oder öffnet am Ende die Auswertung.
+     */
+    function goToNextStep() {
+      if (!state.answeredCurrent) {
+        return;
+      }
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex += 1;
+        renderCurrentQuestion();
+      } else {
+        renderResults();
+        setScreen('result');
+      }
+    }
+
+    /**
+     * Erzeugt Bewertungstext anhand der erreichten Prozentzahl.
+     */
+    function getGradeMeta(percent) {
+      if (percent >= 90) {
+        return {
+          title: 'Exzellentes Firewall-Verständnis',
+          subtitle:
+            'Du beherrschst Architektur, Regelreihenfolge und moderne Schutzkonzepte äußerst sicher.',
+          accentClass: 'text-emerald-300',
+          ringBorder: 'border-emerald-500/40',
+        };
+      }
+      if (percent >= 70) {
+        return {
+          title: 'Solide Praxis-Sicherheit',
+          subtitle:
+            'Die meisten Konzepte sitzen sehr gut. Mit einem kurzen Blick auf die falschen Fragen schließt du die letzten Lücken.',
+          accentClass: 'text-cyan-300',
+          ringBorder: 'border-cyan-500/40',
+        };
+      }
+      if (percent >= 50) {
+        return {
+          title: 'Gute Basis mit Ausbaupotenzial',
+          subtitle:
+            'Wiederhole gezielt die falsch beantworteten Fragen – besonders Regelreihenfolge, Ports und Abgrenzung der Firewall-Typen.',
+          accentClass: 'text-amber-300',
+          ringBorder: 'border-amber-500/40',
+        };
+      }
+      return {
+        title: 'Perfekter Einstieg zum Vertiefen',
+        subtitle:
+          'Starte am besten mit den Erklärungen unten und wiederhole danach direkt die offenen Fragen.',
+        accentClass: 'text-rose-300',
+        ringBorder: 'border-rose-500/40',
+      };
+    }
+
+    /**
+     * Rendert den kompletten Auswertungsbildschirm.
+     */
+    function renderResults() {
+      const total = state.answers.length;
+      const correctCount = state.score;
+      const wrongAnswers = state.answers.filter((entry) => !entry.isCorrect);
+      const percent = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+      const grade = getGradeMeta(percent);
+
+      dom.resultGradeTitle.textContent = grade.title;
+      dom.resultGradeSubtitle.textContent = grade.subtitle;
+      dom.resultPercentValue.textContent = `${percent} %`;
+      dom.resultPercentValue.className = `font-mono text-4xl font-extrabold ${grade.accentClass}`;
+      dom.resultFractionValue.textContent = `${correctCount} von ${total} richtig`;
+      dom.resultScoreRing.className = `flex shrink-0 flex-col items-center justify-center rounded-2xl border ${grade.ringBorder} bg-slate-950/80 px-6 py-4 text-center`;
+
+      if (wrongAnswers.length > 0) {
+        dom.retryWrongBtn.classList.remove('hidden');
+        dom.retryWrongBtn.textContent = `Nur falsche Fragen wiederholen (${wrongAnswers.length})`;
+      } else {
+        dom.retryWrongBtn.classList.add('hidden');
+      }
+
+      // Kategorie-Aufschlüsselung berechnen
+      const categoryMap = new Map();
+      state.answers.forEach((entry) => {
+        const cat = entry.question.category;
+        const currentStat = categoryMap.get(cat) || { total: 0, correct: 0 };
+        currentStat.total += 1;
+        if (entry.isCorrect) {
+          currentStat.correct += 1;
+        }
+        categoryMap.set(cat, currentStat);
+      });
+
+      dom.categoryBreakdown.innerHTML = '';
+      categoryMap.forEach((stat, categoryName) => {
+        const catPercent = Math.round((stat.correct / stat.total) * 100);
+        const card = document.createElement('div');
+        card.className = 'rounded-xl border border-slate-800 bg-slate-950/65 p-3.5';
+
+        const header = document.createElement('div');
+        header.className = 'mb-2 flex items-center justify-between gap-2 text-xs';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'font-semibold text-slate-200';
+        nameEl.textContent = categoryName;
+
+        const scoreEl = document.createElement('span');
+        scoreEl.className = 'font-mono text-slate-400';
+        scoreEl.textContent = `${stat.correct}/${stat.total} (${catPercent} %)`;
+
+        header.appendChild(nameEl);
+        header.appendChild(scoreEl);
+
+        const track = document.createElement('div');
+        track.className = 'h-2 w-full overflow-hidden rounded-full bg-slate-800';
+
+        const bar = document.createElement('div');
+        bar.className = [
+          'h-full rounded-full transition-all duration-300',
+          catPercent === 100
+            ? 'bg-emerald-400'
+            : catPercent >= 50
+            ? 'bg-cyan-400'
+            : 'bg-rose-400',
+        ].join(' ');
+        bar.style.width = `${catPercent}%`;
+
+        track.appendChild(bar);
+        card.appendChild(header);
+        card.appendChild(track);
+        dom.categoryBreakdown.appendChild(card);
+      });
+
+      renderReviewList();
+    }
+
+    /**
+     * Rendert die gefilterte Fragenliste auf dem Auswertungsbildschirm.
+     */
+    function renderReviewList() {
+      const wrongCount = state.answers.filter((entry) => !entry.isCorrect).length;
+      dom.filterAllBtn.textContent = `Alle (${state.answers.length})`;
+      dom.filterWrongBtn.textContent = `Nur falsche (${wrongCount})`;
+
+      dom.filterAllBtn.className = [
+        'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
+        state.reviewFilter === 'all'
+          ? 'bg-cyan-500/20 text-cyan-200'
+          : 'text-slate-400 hover:text-white',
+      ].join(' ');
+      dom.filterWrongBtn.className = [
+        'rounded-lg px-3 py-1.5 text-xs font-semibold transition',
+        state.reviewFilter === 'wrong'
+          ? 'bg-rose-500/20 text-rose-200'
+          : 'text-slate-400 hover:text-white',
+      ].join(' ');
+
+      const filtered =
+        state.reviewFilter === 'wrong'
+          ? state.answers.filter((entry) => !entry.isCorrect)
+          : state.answers;
+
+      dom.reviewList.innerHTML = '';
+      if (!filtered.length) {
+        const emptyBox = document.createElement('div');
+        emptyBox.className =
+          'rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200';
+        emptyBox.textContent = 'Stark – in dieser Runde wurden keine Fragen falsch beantwortet.';
+        dom.reviewList.appendChild(emptyBox);
+        return;
+      }
+
+      filtered.forEach((entry) => {
+        const item = document.createElement('article');
+        item.className = [
+          'rounded-xl border p-4',
+          entry.isCorrect
+            ? 'border-emerald-500/25 bg-slate-950/60'
+            : 'border-rose-500/35 bg-rose-500/5',
+        ].join(' ');
+
+        const metaRow = document.createElement('div');
+        metaRow.className = 'mb-2 flex flex-wrap items-center gap-2 text-xs';
+
+        const statusBadge = document.createElement('span');
+        statusBadge.className = [
+          'rounded-md px-2 py-0.5 font-mono font-semibold',
+          entry.isCorrect
+            ? 'bg-emerald-500/20 text-emerald-300'
+            : 'bg-rose-500/20 text-rose-300',
+        ].join(' ');
+        statusBadge.textContent = entry.isCorrect ? 'Richtig' : 'Falsch';
+
+        const catBadge = document.createElement('span');
+        catBadge.className = 'rounded-md bg-slate-800 px-2 py-0.5 font-mono text-slate-300';
+        catBadge.textContent = entry.question.category;
+
+        metaRow.appendChild(statusBadge);
+        metaRow.appendChild(catBadge);
+
+        const qTitle = document.createElement('h4');
+        qTitle.className = 'text-sm font-bold text-white sm:text-base';
+        qTitle.textContent = entry.question.question;
+
+        const chosenLine = document.createElement('p');
+        chosenLine.className = 'mt-2 text-xs text-slate-300 sm:text-sm';
+        chosenLine.innerHTML = `<strong class="${
+          entry.isCorrect ? 'text-emerald-300' : 'text-rose-300'
+        }">Deine Antwort:</strong> `;
+        const chosenText = document.createElement('span');
+        chosenText.textContent = entry.question.options[entry.selectedIndex];
+        chosenLine.appendChild(chosenText);
+
+        item.appendChild(metaRow);
+        item.appendChild(qTitle);
+        item.appendChild(chosenLine);
+
+        if (!entry.isCorrect) {
+          const rightLine = document.createElement('p');
+          rightLine.className = 'mt-1 text-xs text-slate-200 sm:text-sm';
+          rightLine.innerHTML = '<strong class="text-emerald-300">Richtige Antwort:</strong> ';
+          const rightText = document.createElement('span');
+          rightText.textContent = entry.question.options[entry.question.correctIndex];
+          rightLine.appendChild(rightText);
+          item.appendChild(rightLine);
+        }
+
+        const expLine = document.createElement('p');
+        expLine.className =
+          'mt-2.5 border-t border-slate-800/80 pt-2.5 text-xs leading-relaxed text-slate-300 sm:text-sm';
+        expLine.textContent = entry.question.explanation;
+        item.appendChild(expLine);
+
+        dom.reviewList.appendChild(item);
+      });
+    }
+
+    /**
+     * Event-Listener für Buttons und Tastatursteuerung (1–4 und Enter).
+     */
+    function bindEvents() {
+      dom.brandHomeBtn.addEventListener('click', () => {
+        renderStartControls();
+        setScreen('start');
+      });
+
+      dom.startQuizBtn.addEventListener('click', () => startQuiz());
+      dom.nextQuestionBtn.addEventListener('click', goToNextStep);
+
+      dom.abortQuizBtn.addEventListener('click', () => {
+        renderStartControls();
+        setScreen('start');
+      });
+
+      dom.restartQuizBtn.addEventListener('click', () => startQuiz());
+
+      dom.retryWrongBtn.addEventListener('click', () => {
+        const wrongQuestions = state.answers
+          .filter((entry) => !entry.isCorrect)
+          .map((entry) => QUESTION_BANK.find((q) => q.id === entry.question.id) || entry.question);
+        if (wrongQuestions.length > 0) {
+          startQuiz(wrongQuestions);
+        }
+      });
+
+      dom.backToMenuBtn.addEventListener('click', () => {
+        renderStartControls();
+        setScreen('start');
+      });
+
+      dom.filterAllBtn.addEventListener('click', () => {
+        state.reviewFilter = 'all';
+        renderReviewList();
+      });
+
+      dom.filterWrongBtn.addEventListener('click', () => {
+        state.reviewFilter = 'wrong';
+        renderReviewList();
+      });
+
+      // Tastatursteuerung im Quiz-Modus: 1–4 für Antworten, Enter für Nächste Frage
+      document.addEventListener('keydown', (event) => {
+        if (state.activeScreen !== 'quiz') {
+          return;
+        }
+        if (event.metaKey || event.ctrlKey || event.altKey) {
+          return;
+        }
+
+        if (['1', '2', '3', '4'].includes(event.key) && !state.answeredCurrent) {
+          event.preventDefault();
+          handleAnswerSelection(Number(event.key) - 1);
+        } else if (event.key === 'Enter' && state.answeredCurrent) {
+          event.preventDefault();
+          goToNextStep();
+        }
+      });
+    }
+
+    // Initialisierung nach Laden des Dokuments
+    renderStartControls();
+    bindEvents();
+  </script>
+</body>
+</html>
